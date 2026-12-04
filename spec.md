@@ -729,6 +729,8 @@ Metadata mutation ensures `specman.json` for specifications and implementations 
 - Implementations MUST NOT require callers to construct a list of abstract "operation" commands (e.g., `{"op": "add", ...}`). Instead, the API surface MUST be a strongly-typed or schema-validated structure.
 - Metadata mutation helpers MUST reuse git-reference resolution and workspace-boundary enforcement rules before applying edits.
 - Metadata mutation operations MUST persist the updated `specman.json` and MUST return the full updated document.
+- Every metadata mutation that changes `specman.json` MUST also update `specman.lock` before the operation completes, even when the mutation does not change dependency declarations.
+- When a mutation changes dependency references or overrides, the lockfile update MUST re-resolve the affected dependency graph and MUST record the resulting graph according to [Concept: SpecMan Lockfile](#concept-specman-lockfile).
 
 !concept-metadata-mutation.scope.supported-fields:
 
@@ -856,7 +858,7 @@ A lockfile records the fully resolved dependency graph of a project — the exac
 
 !concept-specman-lockfile.generation:
 
-- Install and update operations MUST (re)generate the lockfile by resolving the direct references in `specman.json` and, recursively, all transitively referenced artifacts.
+- Install and update operations, including metadata mutation operations that change `specman.json`, MUST (re)generate or update the lockfile by resolving the direct references in `specman.json` and, recursively, all transitively referenced artifacts.
 - Each entry in the lockfile MUST record the resolved commit hash for the corresponding reference. When a reference specifies a tag, the hash MUST be the commit resolved from that tag at generation time.
 - Each entry MUST record its nested filesystem path in the `path` field, from which the on-disk materialization location is derived.
 - The lockfile MUST be written atomically so that a partially written file is never observable to other processes.
